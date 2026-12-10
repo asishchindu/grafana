@@ -1,0 +1,37 @@
+{
+  "title": "Go App 2",
+  "uid": "go-app-2",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "type": "timeseries", "title": "Request rate (req/s)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "sum by (path) (rate(http_requests_total[1m]))", "legendFormat": "{{path}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Error rate (5xx req/s)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "sum by (path) (rate(http_requests_total{code=~\"5..\"}[1m]))", "legendFormat": "{{path}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Latency p95 (s)",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, path) (rate(http_request_duration_seconds_bucket[1m])))", "legendFormat": "{{path}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Goroutines & in-flight requests",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "go_goroutines{job=\"go-app\"}", "legendFormat": "goroutines" },
+        { "expr": "http_requests_in_flight", "legendFormat": "in-flight" }
+      ]
+    }
+  ]
+}
